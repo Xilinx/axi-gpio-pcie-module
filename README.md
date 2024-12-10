@@ -1,9 +1,5 @@
-# PCIE-GPIO
+# GPIO Driver for PCIe Interface
+	
+## Overview
 
-
-	• Identified and enabled the PCIe device with the xilinx vendor and device IDs for the accelerator.
-	• Mapped the device GPIO memory region BAR0 into kernel space for register access.
-	• Set up GPIO functionalities like input/output direction and read/write operations using the mapped memory region and relevant control registers.
-	• Registered the GPIO chip to manage the functionality through user space interface like sysfs and gpiod.
-	• Added remove/cleanup functions
-  
+This driver provides support for controlling and interacting with GPIO pins over a PCIe interface, specifically designed for a system involving both x86 and Versal platforms. The driver is loaded on the x86 platform to access GPIO registers mapped via PCIe from the Versal side, facilitating control and monitoring of GPIO pins.
