@@ -33,6 +33,26 @@ name:           pcie_gpio_driver
 vermagic:       5.15.0-106-generic SMP mod_unload modversions
 ```
 
+# GPIO Control Test Example
+
+The Python script interacts with GPIO pins through a **PCIE_GPIO driver**. It allows the user to write a 32-bit hexadecimal value to **GPIO Channel 2** (output) and reading values from **GPIO Channel 1** (input) to verify loopback design.
+
+## Prerequisites
+
+1. **Load the PCIE_GPIO driver**:
+   - Ensure the driver is loaded and `/dev/gpiochip1` is available.
+
+2. **Install the dependencies**:
+   ```bash
+   sudo apt update
+   sudo apt install python3-periphery
+   ```
+
+## Running the Script
+   ```bash
+   sudo python3 /test/gpio_control.py
+   ```
+   
 # License
 
 (C) Copyright 2024 Advanced Micro Devices, Inc.\
