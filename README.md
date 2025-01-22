@@ -50,7 +50,7 @@ The Python script interacts with GPIO pins through a **PCIE_GPIO driver**. It al
 
 ## Running the Script
    ```bash
-   sudo python3 /test/gpio_control.py
+   sudo python3 /apps/gpio_control.py
    ```
    
 # License
