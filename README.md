@@ -40,6 +40,9 @@ The Python script interacts with GPIO pins through a **PCIE_GPIO driver**. It al
 ## Prerequisites
 
 1. **Load the PCIE_GPIO driver**:
+   ```bash
+   sudo modprobe pcie_gpio_driver
+   ```
    - Ensure the driver is loaded and `/dev/gpiochip1` is available.
 
 2. **Install the dependencies**:
