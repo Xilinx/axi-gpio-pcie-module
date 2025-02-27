@@ -16,6 +16,12 @@
 #define PCIE_DEVICE_ID_XILINX 0x5700
 #define VENDOR_ID_XILINX 0x10ee
 
+/* Change this to the desired GPIO offset value */ 
+#define GPIO_OFFSET 0x10000
+
+/* Change this to the desired GPIO size */ 
+#define GPIO_SIZE 0x1000
+
 /* GPIO Register Offset Defintions */
 #define GPIO_DATA_OFFSET 0x00000000
 #define GPIO_TRI_OFFSET  0x00000004
@@ -94,7 +100,7 @@ static int fetch_bar0_address(void)
         return -ENODEV;
     }
     bar0_start = pci_resource_start(pdev, 0);
-    gpio_base = ioremap(bar0_start, pci_resource_len(pdev, 0));
+    gpio_base = ioremap(bar0_start + GPIO_OFFSET, GPIO_SIZE);
     if (!gpio_base) {
         dev_err(&pdev->dev, "Failed to map GPIO memory\n");
         return -ENOMEM;
