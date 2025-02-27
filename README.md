@@ -18,6 +18,9 @@ This driver provides support for controlling and interacting with GPIO pins over
   $ sudo dkms install -m pcie_gpio_driver -v 1.0
 ```
 
+**Note:**  
+Update `GPIO_OFFSET` and `GPIO_SIZE` in source file if your design constraints are different. Then, rebuild using DKMS.
+
 # Verify Module Installation
 
 ```
