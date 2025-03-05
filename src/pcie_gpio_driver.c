@@ -11,16 +11,11 @@
 #include <linux/gpio.h>
 #include <linux/platform_device.h>
 #include <linux/pci.h>
+#include <linux/moduleparam.h>
 
 /* PCIE Device and Vendor ID Definitions */
 #define PCIE_DEVICE_ID_XILINX 0x5700
 #define VENDOR_ID_XILINX 0x10ee
-
-/* Change this to the desired GPIO offset value */ 
-#define GPIO_OFFSET 0x10000
-
-/* Change this to the desired GPIO size */ 
-#define GPIO_SIZE 0x1000
 
 /* GPIO Register Offset Defintions */
 #define GPIO_DATA_OFFSET 0x00000000
@@ -29,6 +24,16 @@
 #define GPIO_CHANNEL1_OFFSET 0x8
 
 #define GPIO_MAX_PINS 64
+
+/* Module Parameters: User-defined Offset & Size */
+static int gpio_offset = 0x0; // Default offset
+static int gpio_size = 0x1000; // Default size (4KB)
+
+module_param(gpio_offset, int, 0644);
+MODULE_PARM_DESC(gpio_offset, "User-defined GPIO offset value");
+
+module_param(gpio_size, int, 0644);
+MODULE_PARM_DESC(gpio_size, "User-defined GPIO memory size");
 
 static void __iomem *gpio_base;
 static struct gpio_chip pcie_gpio_chip;
@@ -100,7 +105,7 @@ static int fetch_bar0_address(void)
         return -ENODEV;
     }
     bar0_start = pci_resource_start(pdev, 0);
-    gpio_base = ioremap(bar0_start + GPIO_OFFSET, GPIO_SIZE);
+    gpio_base = ioremap(bar0_start + gpio_offset, gpio_size);
     if (!gpio_base) {
         dev_err(&pdev->dev, "Failed to map GPIO memory\n");
         return -ENOMEM;
