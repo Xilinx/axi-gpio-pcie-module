@@ -1,8 +1,8 @@
-// SPDX-License-Identifier: GPL
+// SPDX-License-Identifier: GPL-2.0
 /*
- * Xilinx pcie gpio driver for rave axi_gpio IP.
+ * PCIe GPIO Platform Driver for AMD axi_gpio IP
  *
- * Copyright 2023 - 2024 Xilinx, Inc.
+ * Copyright (C) 2025 Advanced Micro Devices, Inc. All rights reserved.
  */
 
 #include <linux/module.h>
@@ -291,5 +291,5 @@ module_init(pcie_gpio_driver_init);
 module_exit(pcie_gpio_driver_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("Xilinx, Inc.");
-MODULE_DESCRIPTION("PCIe GPIO Platform Driver for Xilinx Device");
+MODULE_AUTHOR("Advanced Micro Devices, Inc.");
+MODULE_DESCRIPTION("PCIe GPIO Platform Driver for AMD Device");

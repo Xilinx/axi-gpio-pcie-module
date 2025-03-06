@@ -1,3 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2025 Advanced Micro Devices, Inc. All rights reserved.
+
+"""
+AMD GPIO control test application.
+"""
+
 from periphery import GPIO
 import time
 
