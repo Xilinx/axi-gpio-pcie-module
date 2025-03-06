@@ -19,7 +19,7 @@ This driver provides support for controlling and interacting with GPIO pins over
 ```
 
 **Note:**  
-Update `GPIO_OFFSET` and `GPIO_SIZE` in source file if your design constraints are different. Then, rebuild using DKMS.
+GPIO offset can be dynamically loaded using a module parameter. The default offset is 0x00.
 
 # Verify Module Installation
 
@@ -42,9 +42,11 @@ The Python script interacts with GPIO pins through a **PCIE_GPIO driver**. It al
 
 ## Prerequisites
 
-1. **Load the PCIE_GPIO driver**:
+1. **Load the PCIE_GPIO driver with the desired offset**:
+
+   Example Usage:
    ```bash
-   sudo modprobe pcie_gpio_driver
+   sudo modprobe pcie_gpio_driver gpio_offset=0x10000
    ```
    - Ensure the driver is loaded and `/dev/gpiochip1` is available.
 
