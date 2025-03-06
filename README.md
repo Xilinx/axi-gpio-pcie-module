@@ -18,9 +18,6 @@ This driver provides support for controlling and interacting with GPIO pins over
   $ sudo dkms install -m pcie_gpio_driver -v 1.0
 ```
 
-**Note:**  
-GPIO offset can be dynamically loaded using a module parameter. The default offset is 0x00.
-
 # Verify Module Installation
 
 ```
@@ -49,6 +46,8 @@ The Python script interacts with GPIO pins through a **PCIE_GPIO driver**. It al
    sudo modprobe pcie_gpio_driver gpio_offset=0x10000
    ```
    - Ensure the driver is loaded and `/dev/gpiochip1` is available.
+   
+   **Note:** GPIO offset can be dynamically loaded using a module parameter. The default offset is 0x00.
 
 2. **Install the dependencies**:
    ```bash
