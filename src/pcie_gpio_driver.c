@@ -24,16 +24,13 @@
 #define GPIO_CHANNEL1_OFFSET 0x8
 
 #define GPIO_MAX_PINS 64
+#define GPIO_SIZE 0x1000 // Default size (4KB)
 
-/* Module Parameters: User-defined Offset & Size */
+/* Module Parameter: User-defined Offset */
 static int gpio_offset = 0x0; // Default offset
-static int gpio_size = 0x1000; // Default size (4KB)
 
 module_param(gpio_offset, int, 0644);
 MODULE_PARM_DESC(gpio_offset, "User-defined GPIO offset value");
-
-module_param(gpio_size, int, 0644);
-MODULE_PARM_DESC(gpio_size, "User-defined GPIO memory size");
 
 static void __iomem *gpio_base;
 static struct gpio_chip pcie_gpio_chip;
@@ -105,7 +102,7 @@ static int fetch_bar0_address(void)
         return -ENODEV;
     }
     bar0_start = pci_resource_start(pdev, 0);
-    gpio_base = ioremap(bar0_start + gpio_offset, gpio_size);
+    gpio_base = ioremap(bar0_start + gpio_offset, GPIO_SIZE);
     if (!gpio_base) {
         dev_err(&pdev->dev, "Failed to map GPIO memory\n");
         return -ENOMEM;
