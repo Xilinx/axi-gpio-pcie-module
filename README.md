@@ -39,15 +39,18 @@ The Python script interacts with GPIO pins through a **PCIE_GPIO driver**. It al
 
 ## Prerequisites
 
-1. **Load the PCIE_GPIO driver with the desired offset**:
+1. **Load the PCIE_GPIO driver with the required module parameters**:
+
+   ```bash
+   sudo modprobe pcie_gpio_driver vendor_id=0x<vendor_id> device_id=0x<device_id> bar_index=<bar_index> gpio_offset=0x<offset>
+   ```
+   Replace <vendor_id>, <device_id>, <bar_index>, and <gpio_offset> with the appropriate values for your PCIe device.
 
    Example Usage:
    ```bash
-   sudo modprobe pcie_gpio_driver gpio_offset=0x10000
+   sudo modprobe pcie_gpio_driver vendor_id=0x10ee device_id=0x5711 bar_index=4 gpio_offset=0x10000
    ```
-   - Ensure the driver is loaded and `/dev/gpiochip1` is available.
-   
-   **Note:** GPIO offset can be dynamically loaded using a module parameter. The default offset is 0x00.
+   - Ensure the driver is loaded and a corresponding `/dev/gpiochipx` device is created.
 
 2. **Install the dependencies**:
    ```bash

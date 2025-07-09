@@ -101,7 +101,7 @@ def main():
     print("Channel 1 and Channel 2 are connected in a loopback configuration.")
     
     while True:
-        user_input = input("\nEnter a 32-bit value to apply to Channel 2 (in hex, e.g., 0x12345678) or 'q' to quit: ")
+        user_input = input("\nEnter a 32-bit hex value (excluding 0x00000000 and 0xFFFFFFFF, e.g., 0x12345678) or 'q' to quit: ")
 
         if user_input.lower() == 'q':
             print("Exiting application.")
@@ -109,16 +109,29 @@ def main():
 
         try:
             value = int(user_input, 16)
+
+            # Reject all 0x00000000 or 0xFFFFFFFF inputs explicitly
+            if value == 0x00000000 or value == 0xFFFFFFFF:
+                print("Error: 0xFFFFFFFF and 0x00000000 are reserved/test-invalid values.")
+                continue
+
             write_hex_input_to_channel2(value, GPIO_CHIP)  # Apply the input value to Channel 2
 
             # Read and display the new values from Channel 1 and Channel 2
             channel1_value, channel2_value = read_gpio_channels(GPIO_CHIP)
+            
+            # Check for Invalid readback
+            if channel1_value == 0xFFFFFFFF or channel1_value == 0x00000000:
+                print(f"Loopback failed! Invalid readback value from Channel 1: {hex(channel1_value)}")
+                print(f"Written value: {hex(value)}")
+                print("Exiting test due to invalid readback")
+                break
 
             # Verify loopback success - check if Channel 1 reads the same value as Channel 2
-            if channel1_value == channel2_value:
-                print(f"Loopback verified successfully!")
-            else:
+            if channel1_value != channel2_value:
                 print(f"Loopback failed: {hex(channel1_value)} does not match {hex(channel2_value)}")
+            else:               
+                print(f"Loopback verified successfully!")
 
         except ValueError:
             print("Invalid input. Please enter a valid 32-bit hexadecimal value.")
