@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2025 Advanced Micro Devices, Inc. All rights reserved.
+
 # Makefile for building the PCIE GPIO driver
 
 # The name of the kernel module (driver)

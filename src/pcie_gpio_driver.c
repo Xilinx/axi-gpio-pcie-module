@@ -1,8 +1,8 @@
-// SPDX-License-Identifier: GPL
+// SPDX-License-Identifier: GPL-2.0
 /*
- * Xilinx pcie gpio driver for rave axi_gpio IP.
+ * PCIe GPIO Platform Driver for AMD axi_gpio IP
  *
- * Copyright 2023 - 2024 Xilinx, Inc.
+ * Copyright (C) 2025 Advanced Micro Devices, Inc. All rights reserved.
  */
 
 #include <linux/module.h>
@@ -13,9 +13,6 @@
 #include <linux/pci.h>
 #include <linux/moduleparam.h>
 
-/* PCIE Device and Vendor ID Definitions */
-#define PCIE_DEVICE_ID_XILINX 0x5700
-#define VENDOR_ID_XILINX 0x10ee
 
 /* GPIO Register Offset Defintions */
 #define GPIO_DATA_OFFSET 0x00000000
@@ -26,15 +23,26 @@
 #define GPIO_MAX_PINS 64
 #define GPIO_SIZE 0x1000 // Default size (4KB)
 
-/* Module Parameter: User-defined Offset */
-static int gpio_offset = 0x0; // Default offset
+/* Module Parameters: Must be provided at load time */
+static unsigned int vendor_id = 0; // PCIE Vendor ID
+static unsigned int device_id = 0; // PCIE Device ID
+static int bar_index = -1; // PCIE Bar number
+static int gpio_offset = -1; // GPIO offset in hex
 
+module_param(vendor_id, int, 0644);
+module_param(device_id, int, 0644);
+module_param(bar_index, int, 0644);
 module_param(gpio_offset, int, 0644);
-MODULE_PARM_DESC(gpio_offset, "User-defined GPIO offset value");
+
+
+MODULE_PARM_DESC(vendor_id, "PCIE Vendor ID (hex format, e.g, 0x10ee)");
+MODULE_PARM_DESC(device_id, "PCIE Device ID (hex format, e.g, 0x5711)");
+MODULE_PARM_DESC(bar_index, "PCIE Bar index");
+MODULE_PARM_DESC(gpio_offset, "User-defined GPIO offset value (hex format, e.g, 0x10000)");
 
 static void __iomem *gpio_base;
 static struct gpio_chip pcie_gpio_chip;
-static u64 bar0_start;
+static u64 bar_start;
 static struct platform_device *gpio_platform_device;
 
 /**
@@ -85,28 +93,37 @@ static inline void gpio_writereg(void __iomem *base, int gpio_pin, int offset, u
 }
 
 /**
- * fetch_bar0_address - Fetches the BAR0 address and maps it into memory.
+ * fetch_bar_address - Fetches the BAR address and maps it into memory.
  * @pdev: The platform device structure for the PCIe device.
  *
- * This function retrieves the BAR0 address for the specified PCIe device
+ * This function retrieves the BAR address for the specified PCIe device
  * and maps it into the kernel's virtual address space.
  *
  * Return:
  * 0 on success, negative error code on failure.
  */
-static int fetch_bar0_address(void)
+static int fetch_bar_address(void)
 {
-    struct pci_dev *pdev = pci_get_device(VENDOR_ID_XILINX, PCIE_DEVICE_ID_XILINX, NULL);
+    struct pci_dev *pdev;
+    if (vendor_id == 0 || device_id == 0 || bar_index < 0 || gpio_offset < 0) {
+    pr_err("Invalid or missing module parameters\n");
+    pr_err("Usage: insmod <module>.ko vendor_id=0x<vendor> device_id=0x<device> bar_index=<bar(bar_index)> gpio_offset=0x<offset>\n");
+    return -EINVAL;
+    }
+
+    pdev = pci_get_device(vendor_id, device_id, NULL);
     if (!pdev) {
-        dev_err(&pdev->dev, "PCIe device not found\n");
+        pr_err("PCIe device not found\n");
         return -ENODEV;
     }
-    bar0_start = pci_resource_start(pdev, 0);
-    gpio_base = ioremap(bar0_start + gpio_offset, GPIO_SIZE);
+    bar_start = pci_resource_start(pdev, bar_index);
+    gpio_base = ioremap(bar_start + gpio_offset, GPIO_SIZE);
     if (!gpio_base) {
         dev_err(&pdev->dev, "Failed to map GPIO memory\n");
+        pci_dev_put(pdev);
         return -ENOMEM;
     }
+    pci_dev_put(pdev);
     return 0;
 }
 
@@ -217,7 +234,7 @@ static int pcie_gpio_direction_output(struct gpio_chip *chip, unsigned gpio_pin,
  */
 static int gpio_platform_probe(struct platform_device *pdev)
 {
-    int ret = fetch_bar0_address();
+    int ret = fetch_bar_address();
     if (ret) return ret;
 
     pcie_gpio_chip.label = "pcie_gpio";
@@ -269,10 +286,26 @@ static struct platform_driver gpio_platform_driver = {
  */
 static int __init pcie_gpio_driver_init(void)
 {
+    int ret;
+
     gpio_platform_device = platform_device_alloc("gpio_platform_device", -1);
-    if (!gpio_platform_device) return -ENOMEM;
-    platform_device_add(gpio_platform_device);
-    return platform_driver_register(&gpio_platform_driver);
+    if (!gpio_platform_device)
+        return -ENOMEM;
+
+    ret = platform_device_add(gpio_platform_device);
+    if(ret) {
+        platform_device_put(gpio_platform_device);
+        pr_err("Failed to add platform device");
+        return ret;
+    }
+    ret = platform_driver_register(&gpio_platform_driver);
+    if(ret) {
+        pr_err("Failed to register platform driver");
+        platform_device_unregister(gpio_platform_device);
+        return ret;
+    }
+
+    return 0;
 }
 
 /**
@@ -291,5 +324,5 @@ module_init(pcie_gpio_driver_init);
 module_exit(pcie_gpio_driver_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("Xilinx, Inc.");
-MODULE_DESCRIPTION("PCIe GPIO Platform Driver for Xilinx Device");
+MODULE_AUTHOR("Advanced Micro Devices, Inc.");
+MODULE_DESCRIPTION("PCIe GPIO Platform Driver for AMD Device");
