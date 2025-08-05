@@ -105,21 +105,16 @@ static inline void gpio_writereg(void __iomem *base, int gpio_pin, int offset, u
 static int fetch_bar_address(void)
 {
     struct pci_dev *pdev;
-    if (vendor_id == 0 || device_id == 0 || bar_index < 0 || gpio_offset < 0) {
-    pr_err("Invalid or missing module parameters\n");
-    pr_err("Usage: insmod <module>.ko vendor_id=0x<vendor> device_id=0x<device> bar_index=<bar(bar_index)> gpio_offset=0x<offset>\n");
-    return -EINVAL;
-    }
 
     pdev = pci_get_device(vendor_id, device_id, NULL);
     if (!pdev) {
-        pr_err("PCIe device not found\n");
+        pr_err("pcie_gpio: PCIe device not found\n");
         return -ENODEV;
     }
     bar_start = pci_resource_start(pdev, bar_index);
     gpio_base = ioremap(bar_start + gpio_offset, GPIO_SIZE);
     if (!gpio_base) {
-        dev_err(&pdev->dev, "Failed to map GPIO memory\n");
+        dev_err(&pdev->dev, "pcie_gpio: Failed to map GPIO memory\n");
         pci_dev_put(pdev);
         return -ENOMEM;
     }
@@ -141,10 +136,10 @@ static int fetch_bar_address(void)
 static int pcie_gpio_get(struct gpio_chip *chip, unsigned gpio_pin)
 {
     u32 reg_val;
-    
+
     // Read the value from the GPIO data register
     reg_val = gpio_readreg(gpio_base, gpio_pin, GPIO_DATA_OFFSET);
-    
+
     // Extract the bit corresponding to the GPIO pin
     return (reg_val >> (gpio_pin % 32)) & 0x1;
 }
@@ -246,7 +241,14 @@ static int gpio_platform_probe(struct platform_device *pdev)
     pcie_gpio_chip.base = -1;
     pcie_gpio_chip.ngpio = GPIO_MAX_PINS;
 
-    return gpiochip_add(&pcie_gpio_chip);
+    ret = gpiochip_add(&pcie_gpio_chip);
+    if (ret) {
+        pr_err("pcie_gpio: Failed to register gpiochip\n");
+        return ret;
+    }
+
+    pr_info("pcie_gpio: GPIO driver probed\n");
+    return 0;
 }
 
 /**
@@ -263,6 +265,7 @@ static int gpio_platform_remove(struct platform_device *pdev)
 {
     gpiochip_remove(&pcie_gpio_chip);
     if (gpio_base) iounmap(gpio_base);
+    pr_info("pcie_gpio: Driver removed\n");
     return 0;
 }
 
@@ -288,6 +291,12 @@ static int __init pcie_gpio_driver_init(void)
 {
     int ret;
 
+    if (vendor_id == 0 || device_id == 0 || bar_index < 0 || gpio_offset < 0) {
+        pr_err("pcie_gpio: Invalid or missing module parameters\n");
+        pr_err("pcie_gpio: Usage: modprobe pcie_gpio_driver vendor_id=0x<vendor> device_id=0x<device> bar_index=<bar(bar_index)> gpio_offset=0x<offset>\n");
+        return -EINVAL;
+    }
+
     gpio_platform_device = platform_device_alloc("gpio_platform_device", -1);
     if (!gpio_platform_device)
         return -ENOMEM;
@@ -295,12 +304,12 @@ static int __init pcie_gpio_driver_init(void)
     ret = platform_device_add(gpio_platform_device);
     if(ret) {
         platform_device_put(gpio_platform_device);
-        pr_err("Failed to add platform device");
+        pr_err("pcie_gpio: Failed to add platform device\n");
         return ret;
     }
     ret = platform_driver_register(&gpio_platform_driver);
     if(ret) {
-        pr_err("Failed to register platform driver");
+        pr_err("pcie_gpio: Failed to register platform driver\n");
         platform_device_unregister(gpio_platform_device);
         return ret;
     }

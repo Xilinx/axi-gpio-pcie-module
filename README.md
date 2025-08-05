@@ -52,6 +52,10 @@ The Python script interacts with GPIO pins through a **PCIE_GPIO driver**. It al
    ```
    - Ensure the driver is loaded and a corresponding `/dev/gpiochipx` device is created.
 
+> **Note:** Use the BAR index (`bar_index`) that maps to the memory region containing the GPIO IP, and provide the correct offset (`gpio_offset`) corresponding to the GPIO IP's location within the BAR.
+The driver assumes the given address points to a valid GPIO block. If incorrect values are provided, the driver may still load, but GPIO access may not work as expected.
+
+
 2. **Install the dependencies**:
    ```bash
    sudo apt update
