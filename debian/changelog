@@ -1,0 +1,5 @@
+axi-gpio-pcie-module (1.0-0xlnx1) jammy; urgency=medium
+
+  * Initial release for jammy
+
+ -- Harshitha Panduranga <harshitha.panduranga@amd.com>  Wed, 06 Aug 2025 15:14:08 -0700

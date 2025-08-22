@@ -4,7 +4,7 @@
 # Makefile for building the PCIE GPIO driver
 
 # The name of the kernel module (driver)
-obj-m += pcie_gpio_driver.o
+obj-m += axi-gpio-pcie-module.o
 
 # Path to the kernel build directory
 KDIR := /lib/modules/$(shell uname -r)/build

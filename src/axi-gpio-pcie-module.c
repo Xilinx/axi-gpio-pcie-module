@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * PCIe GPIO Platform Driver for AMD axi_gpio IP
+ * GPIO PCIe Platform Driver for AMD axi_gpio IP
  *
  * Copyright (C) 2025 Advanced Micro Devices, Inc. All rights reserved.
  */
@@ -41,12 +41,12 @@ MODULE_PARM_DESC(bar_index, "PCIE Bar index");
 MODULE_PARM_DESC(gpio_offset, "User-defined GPIO offset value (hex format, e.g, 0x10000)");
 
 static void __iomem *gpio_base;
-static struct gpio_chip pcie_gpio_chip;
+static struct gpio_chip axi_gpio_pcie_chip;
 static u64 bar_start;
 static struct platform_device *gpio_platform_device;
 
 /**
- * pcie_gpio_choffset - Calculates the channel offset for a given GPIO pin.
+ * axi_gpio_pcie_choffset - Calculates the channel offset for a given GPIO pin.
  * @gpio_pin: The GPIO pin number.
  * 
  * This function determines whether the GPIO pin belongs to channel 0 or 1.
@@ -55,7 +55,7 @@ static struct platform_device *gpio_platform_device;
  * Return:
  * The offset corresponding to the channel of the GPIO pin.
  */
-static inline int pcie_gpio_choffset(int gpio_pin)
+static inline int axi_gpio_pcie_choffset(int gpio_pin)
 {
     return (gpio_pin < 32) ? GPIO_CHANNEL0_OFFSET : GPIO_CHANNEL1_OFFSET;
 }
@@ -74,7 +74,7 @@ static inline int pcie_gpio_choffset(int gpio_pin)
  */
 static inline u32 gpio_readreg(void __iomem *base, int gpio_pin, int offset)
 {
-    return readl(base + pcie_gpio_choffset(gpio_pin) + offset);
+    return readl(base + axi_gpio_pcie_choffset(gpio_pin) + offset);
 }
 
 /**
@@ -89,7 +89,7 @@ static inline u32 gpio_readreg(void __iomem *base, int gpio_pin, int offset)
  */
 static inline void gpio_writereg(void __iomem *base, int gpio_pin, int offset, u32 value)
 {
-    writel(value, base + pcie_gpio_choffset(gpio_pin) + offset);
+    writel(value, base + axi_gpio_pcie_choffset(gpio_pin) + offset);
 }
 
 /**
@@ -105,16 +105,42 @@ static inline void gpio_writereg(void __iomem *base, int gpio_pin, int offset, u
 static int fetch_bar_address(void)
 {
     struct pci_dev *pdev;
+    int err;
 
     pdev = pci_get_device(vendor_id, device_id, NULL);
     if (!pdev) {
-        pr_err("pcie_gpio: PCIe device not found\n");
+        pr_err("axi_gpio_pcie: PCIe device not found\n");
         return -ENODEV;
     }
+
+    err = pci_enable_device(pdev);
+    if (err) {
+        pr_err("axi_gpio_pcie: pci_enable_device() failed: %d\n", err);
+        pci_dev_put(pdev);
+        return err;
+    }
+
+    err = pci_request_regions(pdev, "axi_gpio_pcie");
+    if (err) {
+        pr_err("axi_gpio_pcie: pci_request_regions() failed: %d\n", err);
+        pci_disable_device(pdev);
+        pci_dev_put(pdev);
+        return err;
+    }
     bar_start = pci_resource_start(pdev, bar_index);
+    if (!bar_start) {
+        pr_err("axi_gpio_pcie: BAR%d not available or not enabled\n", bar_index);
+        pci_release_regions(pdev);
+        pci_disable_device(pdev);
+        pci_dev_put(pdev);
+        return -ENODEV;
+    }
+
     gpio_base = ioremap(bar_start + gpio_offset, GPIO_SIZE);
     if (!gpio_base) {
-        dev_err(&pdev->dev, "pcie_gpio: Failed to map GPIO memory\n");
+        dev_err(&pdev->dev, "axi_gpio_pcie: Failed to map GPIO memory\n");
+        pci_release_regions(pdev);
+        pci_disable_device(pdev);
         pci_dev_put(pdev);
         return -ENOMEM;
     }
@@ -123,7 +149,7 @@ static int fetch_bar_address(void)
 }
 
 /**
- * pcie_gpio_get - Reads the value of a GPIO pin.
+ * axi_gpio_pcie_get - Reads the value of a GPIO pin.
  * @chip: The GPIO chip structure.
  * @gpio_pin: The GPIO pin number.
  *
@@ -133,7 +159,7 @@ static int fetch_bar_address(void)
  * Return:
  * The current value (0 or 1) of the GPIO pin.
  */
-static int pcie_gpio_get(struct gpio_chip *chip, unsigned gpio_pin)
+static int axi_gpio_pcie_get(struct gpio_chip *chip, unsigned gpio_pin)
 {
     u32 reg_val;
 
@@ -145,7 +171,7 @@ static int pcie_gpio_get(struct gpio_chip *chip, unsigned gpio_pin)
 }
 
 /**
- * pcie_gpio_set - Sets the value of a GPIO pin.
+ * axi_gpio_pcie_set - Sets the value of a GPIO pin.
  * @chip: The GPIO chip structure.
  * @gpio_pin: The GPIO pin number.
  * @value: The value to write to the pin (0 or 1).
@@ -153,7 +179,7 @@ static int pcie_gpio_get(struct gpio_chip *chip, unsigned gpio_pin)
  * This function writes the specified value to the GPIO pin. It writes the
  * value to the GPIO data register.
  */
-static void pcie_gpio_set(struct gpio_chip *chip, unsigned gpio_pin, int value)
+static void axi_gpio_pcie_set(struct gpio_chip *chip, unsigned gpio_pin, int value)
 {
     u32 reg_val;
 
@@ -168,7 +194,7 @@ static void pcie_gpio_set(struct gpio_chip *chip, unsigned gpio_pin, int value)
 }
 
 /**
- * pcie_gpio_direction_input - Sets the direction of a GPIO pin to input.
+ * axi_gpio_pcie_direction_input - Sets the direction of a GPIO pin to input.
  * @chip: The GPIO chip structure.
  * @gpio_pin: The GPIO pin number.
  *
@@ -178,7 +204,7 @@ static void pcie_gpio_set(struct gpio_chip *chip, unsigned gpio_pin, int value)
  * Return:
  * 0 on success.
  */
-static int pcie_gpio_direction_input(struct gpio_chip *chip, unsigned gpio_pin)
+static int axi_gpio_pcie_direction_input(struct gpio_chip *chip, unsigned gpio_pin)
 {
     u32 reg_val;
 
@@ -191,7 +217,7 @@ static int pcie_gpio_direction_input(struct gpio_chip *chip, unsigned gpio_pin)
 }
 
 /**
- * pcie_gpio_direction_output - Sets the direction of a GPIO pin to output.
+ * axi_gpio_pcie_direction_output - Sets the direction of a GPIO pin to output.
  * @chip: The GPIO chip structure.
  * @gpio_pin: The GPIO pin number.
  * @value: The value to write to the pin (0 or 1).
@@ -202,7 +228,7 @@ static int pcie_gpio_direction_input(struct gpio_chip *chip, unsigned gpio_pin)
  * Return:
  * 0 on success.
  */
-static int pcie_gpio_direction_output(struct gpio_chip *chip, unsigned gpio_pin, int value)
+static int axi_gpio_pcie_direction_output(struct gpio_chip *chip, unsigned gpio_pin, int value)
 {
     u32 reg_val;
 
@@ -212,7 +238,7 @@ static int pcie_gpio_direction_output(struct gpio_chip *chip, unsigned gpio_pin,
     gpio_writereg(gpio_base, gpio_pin, GPIO_TRI_OFFSET, reg_val);
 
     // Set the value of the GPIO pin
-    pcie_gpio_set(chip, gpio_pin, value);
+    axi_gpio_pcie_set(chip, gpio_pin, value);
 
     return 0;
 }
@@ -229,25 +255,35 @@ static int pcie_gpio_direction_output(struct gpio_chip *chip, unsigned gpio_pin,
  */
 static int gpio_platform_probe(struct platform_device *pdev)
 {
+    struct pci_dev *pcidev;
     int ret = fetch_bar_address();
     if (ret) return ret;
 
-    pcie_gpio_chip.label = "pcie_gpio";
-    pcie_gpio_chip.owner = THIS_MODULE;
-    pcie_gpio_chip.get = pcie_gpio_get;
-    pcie_gpio_chip.set = pcie_gpio_set;
-    pcie_gpio_chip.direction_input = pcie_gpio_direction_input;
-    pcie_gpio_chip.direction_output = pcie_gpio_direction_output;
-    pcie_gpio_chip.base = -1;
-    pcie_gpio_chip.ngpio = GPIO_MAX_PINS;
+    axi_gpio_pcie_chip.label = "axi_gpio_pcie";
+    axi_gpio_pcie_chip.owner = THIS_MODULE;
+    axi_gpio_pcie_chip.get = axi_gpio_pcie_get;
+    axi_gpio_pcie_chip.set = axi_gpio_pcie_set;
+    axi_gpio_pcie_chip.direction_input = axi_gpio_pcie_direction_input;
+    axi_gpio_pcie_chip.direction_output = axi_gpio_pcie_direction_output;
+    axi_gpio_pcie_chip.base = -1;
+    axi_gpio_pcie_chip.ngpio = GPIO_MAX_PINS;
 
-    ret = gpiochip_add(&pcie_gpio_chip);
+    ret = gpiochip_add(&axi_gpio_pcie_chip);
     if (ret) {
-        pr_err("pcie_gpio: Failed to register gpiochip\n");
+        pr_err("axi_gpio_pcie: Failed to register gpiochip\n");
+
+        if (gpio_base) iounmap(gpio_base);
+        pcidev = pci_get_device(vendor_id, device_id, NULL);
+        if (pcidev) {
+            pci_release_regions(pcidev);
+            pci_disable_device(pcidev);
+            pci_dev_put(pcidev);
+        }
+
         return ret;
     }
 
-    pr_info("pcie_gpio: GPIO driver probed\n");
+    pr_info("axi_gpio_pcie: GPIO driver probed\n");
     return 0;
 }
 
@@ -263,9 +299,18 @@ static int gpio_platform_probe(struct platform_device *pdev)
  */
 static int gpio_platform_remove(struct platform_device *pdev)
 {
-    gpiochip_remove(&pcie_gpio_chip);
+    struct pci_dev *pcidev;
+    gpiochip_remove(&axi_gpio_pcie_chip);
     if (gpio_base) iounmap(gpio_base);
-    pr_info("pcie_gpio: Driver removed\n");
+
+    pcidev = pci_get_device(vendor_id, device_id, NULL);
+    if (pcidev) {
+        pci_release_regions(pcidev);
+        pci_disable_device(pcidev);
+        pci_dev_put(pcidev);
+    }
+
+    pr_info("axi_gpio_pcie: Driver removed\n");
     return 0;
 }
 
@@ -279,7 +324,7 @@ static struct platform_driver gpio_platform_driver = {
 };
 
 /**
- * pcie_gpio_driver_init - Initializes the GPIO platform driver.
+ * axi_gpio_pcie_driver_init - Initializes the GPIO platform driver.
  *
  * This function is called during module initialization. It registers the
  * GPIO platform driver and allocates a platform device.
@@ -287,13 +332,13 @@ static struct platform_driver gpio_platform_driver = {
  * Return:
  * 0 on success, negative error code on failure.
  */
-static int __init pcie_gpio_driver_init(void)
+static int __init axi_gpio_pcie_driver_init(void)
 {
     int ret;
 
     if (vendor_id == 0 || device_id == 0 || bar_index < 0 || gpio_offset < 0) {
-        pr_err("pcie_gpio: Invalid or missing module parameters\n");
-        pr_err("pcie_gpio: Usage: modprobe pcie_gpio_driver vendor_id=0x<vendor> device_id=0x<device> bar_index=<bar(bar_index)> gpio_offset=0x<offset>\n");
+        pr_err("axi_gpio_pcie: Invalid or missing module parameters\n");
+        pr_err("axi_gpio_pcie: Usage: modprobe axi-gpio-pcie-module vendor_id=0x<vendor> device_id=0x<device> bar_index=<bar(bar_index)> gpio_offset=0x<offset>\n");
         return -EINVAL;
     }
 
@@ -304,12 +349,12 @@ static int __init pcie_gpio_driver_init(void)
     ret = platform_device_add(gpio_platform_device);
     if(ret) {
         platform_device_put(gpio_platform_device);
-        pr_err("pcie_gpio: Failed to add platform device\n");
+        pr_err("axi_gpio_pcie: Failed to add platform device\n");
         return ret;
     }
     ret = platform_driver_register(&gpio_platform_driver);
     if(ret) {
-        pr_err("pcie_gpio: Failed to register platform driver\n");
+        pr_err("axi_gpio_pcie: Failed to register platform driver\n");
         platform_device_unregister(gpio_platform_device);
         return ret;
     }
@@ -318,20 +363,20 @@ static int __init pcie_gpio_driver_init(void)
 }
 
 /**
- * pcie_gpio_driver_exit - Unregisters the GPIO platform driver.
+ * axi_gpio_pcie_driver_exit - Unregisters the GPIO platform driver.
  *
  * This function is called during module exit. It unregisters the platform
  * driver and removes the platform device.
  */
-static void __exit pcie_gpio_driver_exit(void)
+static void __exit axi_gpio_pcie_driver_exit(void)
 {
     platform_driver_unregister(&gpio_platform_driver);
     platform_device_unregister(gpio_platform_device);
 }
 
-module_init(pcie_gpio_driver_init);
-module_exit(pcie_gpio_driver_exit);
+module_init(axi_gpio_pcie_driver_init);
+module_exit(axi_gpio_pcie_driver_exit);
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Advanced Micro Devices, Inc.");
-MODULE_DESCRIPTION("PCIe GPIO Platform Driver for AMD Device");
+MODULE_DESCRIPTION("GPIO PCIe Platform Driver for AMD Device");

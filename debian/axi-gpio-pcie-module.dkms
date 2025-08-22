@@ -3,11 +3,11 @@
 
 # DKMS configuration for PCIe GPIO Driver
 
-PACKAGE_NAME="pcie_gpio_driver"
+PACKAGE_NAME="axi-gpio-pcie-module"
 PACKAGE_VERSION="1.0"
 CLEAN="make clean"
 MAKE="make"
-BUILT_MODULE_NAME="pcie_gpio_driver"
+BUILT_MODULE_NAME="axi-gpio-pcie-module"
 BUILT_MODULE_LOCATION="."
-DEST_MODULE_LOCATION="/updates/pcie_gpio_driver"
+DEST_MODULE_LOCATION="/updates/axi-gpio-pcie-module"
 AUTOINSTALL="yes"
