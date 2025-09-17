@@ -11,7 +11,7 @@ Homepage: https://github.com/Xilinx/axi-gpio-pcie-module
 Rules-Requires-Root: binary-targets
 
 Package: axi-gpio-pcie-module
-Architecture: all
+Architecture: amd64
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: GPIO PCIe Platform Driver for AMD axi_gpio IP.
   This driver provides support for controlling and interacting with GPIO pins over a PCIe interface, specifically designed for a system involving both x86 and Versal platforms.
