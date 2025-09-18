@@ -1,11 +1,17 @@
 # GPIO Driver for PCIe Interface
 
-## Hardware Setup
+## Overview
+
+This driver provides support for controlling and interacting with GPIO pins over a PCIe interface, specifically designed for a system involving both x86 and Versal platforms. The driver is loaded on the x86 platform to access GPIO registers that are mapped via PCIe from the Versal side, facilitating control and monitoring of GPIO pins.
+
+## Prerequisites
+
+### Hardware Setup
 
 Please refer to the [Board Setup Guide](https://cdn.sapphiretech.global/assets/documents/FPGA/FPGA-Software-Installation-and-Firmware-Update-Instructions-RAVE_2.0-AMR.pdf) for detailed instructions on the initial hardware, firmware, and software setup.
 The RAVE platform comes with a default OSPI image preloaded, which may not be compatible with the AMR flow that this tutorial uses. The linked guide covers how to update the OSPI. Once the board is programmed with the OSPI image and the AMI library, driver, and tool installed, proceed with the instructions below.
 
-## Platform Preparation
+### Platform Preparation
 
 After completing the hardware setup and ensuring the board is booted, proceed with platform preparation:
 
@@ -29,25 +35,16 @@ After completing the hardware setup and ensuring the board is booted, proceed wi
    **Note:** The static/ base PDI compatible with the partial PDI is included in the OSPI image and is programmed upon boot.
 Refer to the [AMR Documentation](https://github.com/Xilinx/amr) for additional details on using ami_tool.
 
-## Overview
+## Driver Installation
 
-This driver provides support for controlling and interacting with GPIO pins over a PCIe interface, specifically designed for a system involving both x86 and Versal platforms. The driver is loaded on the x86 platform to access GPIO registers that are mapped via PCIe from the Versal side, facilitating control and monitoring of GPIO pins.
+Install the GPIO PCIe driver using the prebuilt axi-gpio-pcie-module_1.0-0xlnx1_amd64.deb package available under the [Releases](https://github.com/Xilinx/axi-gpio-pcie-module/releases) section of this repository:
 
-# Steps to Build and Install DKMS drivers on Target
+   ```bash
+   sudo dpkg -i axi-gpio-pcie-module_1.0-0xlnx1_amd64.deb
+   ```
+The .deb is provided as a release asset. This method automatically installs the driver into the system.
 
-```
-  $ sudo apt install dkms
-  $ sudo rm -r /usr/src/axi-gpio-pcie-module-1.0  // Clean up old installation if it exists
-  $ sudo mkdir -p /usr/src/axi-gpio-pcie-module-1.0
-  $ git clone https://github.com/Xilinx/axi-gpio-pcie-module.git
-  $ sudo cp axi-gpio-pcie-module/src/* /usr/src/axi-gpio-pcie-module-1.0
-  $ sudo cp axi-gpio-pcie-module/debian/axi-gpio-pcie-module.dkms /usr/src/axi-gpio-pcie-module-1.0/dkms.conf
-  $ sudo dkms add -m axi-gpio-pcie-module -v 1.0
-  $ sudo dkms build -m axi-gpio-pcie-module -v 1.0
-  $ sudo dkms install -m axi-gpio-pcie-module -v 1.0
-```
-
-# Verify Module Installation
+### Verify Module Installation
 
 ```
 $ modinfo axi-gpio-pcie-module
@@ -61,7 +58,9 @@ retpoline:      Y
 name:           axi-gpio-pcie-module
 vermagic:       5.15.0-106-generic SMP mod_unload modversions
 ```
-# PCIe Device Information
+## Usage Instructions
+
+### PCIe Device Information
 
 Before loading the GPIO PCIe driver, identify the correct parameters for your system.
 
@@ -105,11 +104,11 @@ Before loading the GPIO PCIe driver, identify the correct parameters for your sy
 
 For BRAM functionality, see [BRAM Support](#bram-support).
 
-# GPIO Control Test Example
+### GPIO Control Test Example
 
 The Python script interacts with GPIO pins through a **GPIO PCIe driver**. It allows the user to write a 32-bit hexadecimal value to **GPIO Channel 2** (output) and read values from **GPIO Channel 1** (input) to verify the loopback design.
 
-## Prerequisites
+#### Prerequisites
 
 1. **Load the GPIO PCIe driver with the required module parameters**:
 
@@ -136,11 +135,27 @@ The Python script interacts with GPIO pins through a **GPIO PCIe driver**. It al
    sudo apt install python3-periphery
    ```
 
-## Running the Script
+#### Running the Script
    ```bash
    cd axi-gpio-pcie-module/test
    sudo python3 gpio_control.py
    ```
+
+## Manual Build
+
+To manually build and install the driver, refer to the steps below:
+
+```
+  $ sudo apt install dkms
+  $ sudo rm -r /usr/src/axi-gpio-pcie-module-1.0  // Clean up old installation if it exists
+  $ sudo mkdir -p /usr/src/axi-gpio-pcie-module-1.0
+  $ git clone https://github.com/Xilinx/axi-gpio-pcie-module.git
+  $ sudo cp axi-gpio-pcie-module/src/* /usr/src/axi-gpio-pcie-module-1.0
+  $ sudo cp axi-gpio-pcie-module/debian/axi-gpio-pcie-module.dkms /usr/src/axi-gpio-pcie-module-1.0/dkms.conf
+  $ sudo dkms add -m axi-gpio-pcie-module -v 1.0
+  $ sudo dkms build -m axi-gpio-pcie-module -v 1.0
+  $ sudo dkms install -m axi-gpio-pcie-module -v 1.0
+```
 
 ## BRAM Support
 
@@ -153,7 +168,7 @@ The design also includes **BRAM functionality**, which is mapped into the same P
 
 BRAM functionality can be verified using the XDMA driver. For detailed steps, see the [XDMA Test Guide](./README.xdma.md).
 
-# License
+## License
 
 (C) Copyright 2025 Advanced Micro Devices, Inc.\
 SPDX-License-Identifier: GPL-2.0
