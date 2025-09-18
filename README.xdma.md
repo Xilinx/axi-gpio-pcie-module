@@ -4,6 +4,8 @@
 
 This document provides a step-by-step guide for installing the XDMA driver on the RAVE platform loaded with PCIE XDMA design, setting up the environment, and performing a DMA transfer test.
 
+> **Note:** Make sure to complete the [Hardware Setup and Platform Preparation](https://github.com/Xilinx/axi-gpio-pcie-module#hardware-setup) steps from the GPIO Driver guide before proceeding with XDMA driver installation.
+
 ## **2. Installing the XDMA Driver**
 
 ### Download the latest Driver
@@ -82,9 +84,8 @@ This section verifies proper DMA operation with a Versal device using XDMA drive
 
 1. Generate a test file with a fixed byte pattern.
 2. Transfer the file to Versal BRAM using H2C DMA transaction (`dma_to_device`).
-3. Validate BRAM content on Versal using `devmem` *(Optional)*.
-4. Read back the data using C2H DMA transaction (`dma_from_device`).
-5. Compare original and read-back files using `cmp`.
+3. Read back the data using C2H DMA transaction (`dma_from_device`).
+4. Compare original and read-back files using `cmp`.
 
 
 ### 1. Generate a Test File with Pattern `0x35`
