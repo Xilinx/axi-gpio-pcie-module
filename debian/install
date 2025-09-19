@@ -1,0 +1,2 @@
+# Copy Python test files
+test/gpio_control.py /opt/xilinx/bram_gpio_test/
