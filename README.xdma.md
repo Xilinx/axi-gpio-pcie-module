@@ -67,7 +67,7 @@ The tools built (dma-to-device, dma-from-device, etc.) are used to test DMA tran
 ```bash
 sudo modprobe xdma
 ```
-> **Note:** If the PCIe device is already bound to another driver, make sure to remove or unbind that driver first; otherwise, the probe will fail when loading the XDMA driver. For example, if the `axi-gpio-pcie-module` is already loaded and bound to the PF1 device (01:00.1), make sure to unbind it before attempting to load the XDMA driver.
+> **Note:** If the PCIe device is already bound to another driver, make sure to remove or unbind that driver first; otherwise, the probe will fail when loading the XDMA driver. For example, if the `axi-gpio-pcie-module` is already loaded and bound to the PF1 device (01:00.1), unbind it first using `sudo rmmod axi-gpio-pcie-module` before loading the XDMA driver.
 
 Verify driver load:
 
