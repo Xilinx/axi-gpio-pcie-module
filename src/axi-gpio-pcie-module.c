@@ -2,7 +2,7 @@
 /*
  * GPIO PCIe Platform Driver for AMD axi_gpio IP
  *
- * Copyright (C) 2025 Advanced Micro Devices, Inc. All rights reserved.
+ * Copyright (C) 2025-2026 Advanced Micro Devices, Inc. All rights reserved.
  */
 
 #include <linux/module.h>

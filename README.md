@@ -8,7 +8,7 @@ This driver enables control and interaction with GPIO pins over a PCIe interface
 
 ### Hardware Setup
 
-Refer to the [Board Setup Guide](https://cdn.sapphiretech.global/assets/documents/FPGA/FPGA-Software-Installation-and-Firmware-Update-Instructions-RAVE_2.0-AMR.pdf) for instructions on the initial hardware, firmware, and software setup.
+Refer to the [Board Setup Guide](https://cdn.sapphiretech.global/assets/documents/FPGA/FPGA-Software-Installation-and-Firmware-Update-Instructions_RAVE-3.0-AMR_20260721.pdf) for instructions on the initial hardware, firmware, and software setup.
 
 > **Note:** The default OSPI image on the RAVE platform may not be compatible with the AMR flow used in this tutorial. Follow the above guide to update the OSPI image.
 
@@ -19,11 +19,11 @@ Once the board is programmed and the AMI library, driver, and tools are installe
 After completing the hardware setup and ensuring the board is booted, proceed with platform preparation:
 
 1. **Download the partial PDI package**
-   - Partial PDI for the design: **amr-bram_gpio-dma-test-ve2302_2.0.deb** [Download here](https://www.sapphiretech.com/en/commercial/edge-plus-vpr_4616#Reference)
+   - Partial PDI for the design: **amr-bram_gpio-dma-test-ve2302_3.0.deb** [Download here](https://account.amd.com/en/forms/downloads/xef.html?filename=amr-bram_gpio-dma-test-ve2302_3.0.deb)
 
 2. **Install the package**
    ```bash
-   sudo dpkg -i amr-bram_gpio-dma-test-ve2302_2.0.deb.deb
+   sudo dpkg -i amr-bram_gpio-dma-test-ve2302_3.0.deb
    ```
    - The `.pdi` file will be installed at `/opt/xilinx/firmware/emb_plus/ve2302_xdma_base/base/test/bram_gpio_partial.pdi`
 
@@ -136,8 +136,9 @@ Ensure the driver is loaded and a corresponding `/dev/gpiochipx` device is creat
 To manually build and install the driver, refer to the steps below:
 
 1. Remove any previous installation
+
 ```
-sudo rm -r /usr/src/axi-gpio-pcie-module-1.0  // Clean up old installation if it exists
+sudo rm -r /usr/src/axi-gpio-pcie-module-*
 ```
 
 2. Install dkms tool to build driver
@@ -180,5 +181,5 @@ BRAM functionality can be verified using the XDMA driver. For detailed steps, se
 
 ## License
 
-(C) Copyright 2025 Advanced Micro Devices, Inc.\
+(C) Copyright 2025-2026 Advanced Micro Devices, Inc.\
 SPDX-License-Identifier: GPL-2.0
