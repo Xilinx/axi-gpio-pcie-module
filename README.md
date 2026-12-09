@@ -8,7 +8,7 @@ This driver enables control and interaction with GPIO pins over a PCIe interface
 
 ### Hardware Setup
 
-Refer to the [Board Setup Guide](https://cdn.sapphiretech.global/assets/documents/FPGA/FPGA-Software-Installation-and-Firmware-Update-Instructions_RAVE-3.0-AMR_20260721.pdf) for instructions on the initial hardware, firmware, and software setup.
+Refer to the [Board Setup Guide](https://cdn.sapphiretech.global/assets/documents/FPGA/FPGA-Software-Installation-and-Firmware-Update-Instructions_RAVE-3.1-AMR_20261123.pdf?_gl=1*5tqqmp*_ga*MTM2MjYwNDU1MC4xNzI1NTczMTE1*_ga_55GHCJRS6Y*czE3OTY4NDI3MTIkbzMyJGcwJHQxNzk2ODQyNzEyJGo2MCRsMCRoMA..) for instructions on the initial hardware, firmware, and software setup.
 
 > **Note:** The default OSPI image on the RAVE platform may not be compatible with the AMR flow used in this tutorial. Follow the above guide to update the OSPI image.
 
@@ -19,11 +19,11 @@ Once the board is programmed and the AMI library, driver, and tools are installe
 After completing the hardware setup and ensuring the board is booted, proceed with platform preparation:
 
 1. **Download the partial PDI package**
-   - Partial PDI for the design: **amr-bram_gpio-dma-test-ve2302_3.0.deb** [Download here](https://account.amd.com/en/forms/downloads/xef.html?filename=amr-bram_gpio-dma-test-ve2302_3.0.deb)
+   - Partial PDI for the design: **amr-bram_gpio-dma-test-ve2302_3.1.deb** [Download here](https://account.amd.com/en/forms/downloads/xef.html?filename=amr-bram_gpio-dma-test-ve2302_3.1.deb)
 
 2. **Install the package**
    ```bash
-   sudo dpkg -i amr-bram_gpio-dma-test-ve2302_3.0.deb
+   sudo dpkg -i amr-bram_gpio-dma-test-ve2302_3.1.deb
    ```
    - The `.pdi` file will be installed at `/opt/xilinx/firmware/emb_plus/ve2302_xdma_base/base/test/bram_gpio_partial.pdi`
 
